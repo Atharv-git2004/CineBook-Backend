@@ -96,9 +96,10 @@ movieSchema.pre("save", async function () {
   this.status = this.isUpcoming ? "Coming Soon" : "Released";
 });
 
-// ⚡ HIGH PERFORMANCE INDEXING: Faster Loading & Searching
-movieSchema.index({ createdAt: -1 }); 
-movieSchema.index({ isFeatured: 1 }); 
-movieSchema.index({ title: "text", genre: 1 }); 
+// High-performance indexing for faster loading and searching
+movieSchema.index({ createdAt: -1 });
+movieSchema.index({ isFeatured: 1 });
+movieSchema.index({ title: "text" }, { language_override: "searchLanguage" });
+movieSchema.index({ genre: 1 });
 
 module.exports = mongoose.model("Movie", movieSchema);

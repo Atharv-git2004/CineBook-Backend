@@ -58,12 +58,12 @@ const addMovie = async (req, res) => {
 // ⚡ @desc    Retrieve all movies (Optimized for Speed)
 const getMovies = async (req, res) => {
   try {
-    // ഹോം പേജിലേക്ക് ആവശ്യമുള്ള ഡാറ്റ മാത്രം എടുക്കുന്നു (ചെറിയ സൈസ് = ഫാസ്റ്റ് ലോഡിങ്)
-    // .lean() ഉപയോഗിക്കുന്നത് ഡാറ്റ പെട്ടെന്ന് കിട്ടാൻ സഹായിക്കും
+    // Fetch only the fields needed for the home page for faster loading
+    // Using .lean() returns plain JSON objects for better query performance
     const movies = await Movie.find()
-      .select("title posterUrl isFeatured rating releaseDate language genre isUpcoming")
+      .select("title description posterUrl bannerUrl isFeatured rating totalReviews releaseDate language genre isUpcoming")
       .sort({ createdAt: -1 })
-      .lean(); // 👈 This makes it 3x faster by returning pure JSON instead of Mongoose objects
+      .lean(); // Returns pure JSON instead of Mongoose documents for faster responses
 
     return res.status(200).json(movies);
   } catch (error) {

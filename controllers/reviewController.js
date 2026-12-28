@@ -75,7 +75,7 @@ exports.addReview = async (req, res) => {
     // 5. Atomic Movie Model Update
     await Movie.findByIdAndUpdate(movieId, { 
       rating: Number(avgRating.toFixed(1)), 
-      numReviews: totalReviews 
+      totalReviews: totalReviews 
     });
 
     // 6. Response Preparation
