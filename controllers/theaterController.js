@@ -169,7 +169,7 @@ exports.approveTheater = async (req, res) => {
  */
 exports.getTheaters = async (req, res) => {
   try {
-    const theaters = await Theater.find({ isApproved: true });
+    const theaters = await Theater.find({ isApproved: true }).select("-reviews").lean();
     res.status(200).json(theaters || []);
   } catch (error) {
     console.error("Get Theaters Error:", error.message);
@@ -195,7 +195,7 @@ exports.getTheaterRequests = async (req, res) => {
  */
 exports.getTheaterById = async (req, res) => {
   try {
-    const theater = await Theater.findById(req.params.id).populate('owner', 'name email');
+    const theater = await Theater.findById(req.params.id).populate('owner', 'name email').lean();
     if (!theater) return res.status(404).json({ message: "Theater not found" });
     res.status(200).json(theater);
   } catch (error) {

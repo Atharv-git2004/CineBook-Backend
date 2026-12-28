@@ -9,8 +9,9 @@ const Movie = require('../models/Movie');
 exports.getMovieReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ movie: req.params.movieId })
-      .populate('user', 'name') 
-      .sort('-createdAt');
+      .populate('user', 'name')
+      .sort('-createdAt')
+      .lean();
     
     // Always return an array to ensure frontend map functions don't break
     res.status(200).json(reviews || []);

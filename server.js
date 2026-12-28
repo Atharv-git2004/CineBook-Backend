@@ -1,6 +1,7 @@
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
+const mongoose = require("mongoose");
 const path = require("path");
 const fs = require("fs");
 
@@ -25,8 +26,8 @@ const app = express();
  */
 app.use(
   cors({
-    origin: true, 
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    origin: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   })
@@ -67,9 +68,11 @@ app.use("/api/bookings", require("./routes/bookingRoutes"));
 
 // Root Health Check
 app.get("/", (req, res) => {
+  const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
   res.json({
     success: true,
-    message: "🎬 Movie Booking System API is online and healthy.",
+    message: "CineBook Movie Booking System API is online and healthy.",
+    database: dbStates[mongoose.connection.readyState] || "unknown",
   });
 });
 

@@ -1,9 +1,23 @@
+const mongoose = require("mongoose");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 
 // Initialize Google OAuth Client
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+const normalizeEmail = (value) => String(value || "").trim().toLowerCase();
+
+const ensureDbReady = (res) => {
+  if (mongoose.connection.readyState !== 1) {
+    res.status(503).json({
+      success: false,
+      message: "Database is temporarily unavailable. Please try again in a moment.",
+    });
+    return false;
+  }
+  return true;
+};
 
 /**
  * @desc Generate a secure JWT Token
@@ -24,10 +38,14 @@ const generateToken = (id) => {
  */
 const registerUser = async (req, res) => {
   try {
+    if (!ensureDbReady(res)) return;
+
     const { name, email, password, role } = req.body;
+    const cleanEmail = normalizeEmail(email);
+    const cleanName = String(name || "").trim();
 
     // Validation: Ensure required fields are present
-    if (!name || !email || !password) {
+    if (!cleanName || !cleanEmail || !password) {
       return res.status(400).json({
         success: false,
         message: "Please provide name, email, and password"
@@ -35,7 +53,7 @@ const registerUser = async (req, res) => {
     }
 
     // Check if user already exists
-    const userExists = await User.findOne({ email });
+    const userExists = await User.findOne({ email: cleanEmail });
     if (userExists) {
       return res.status(400).json({
         success: false,
@@ -45,8 +63,8 @@ const registerUser = async (req, res) => {
 
     // Create new user record
     const user = await User.create({
-      name,
-      email,
+      name: cleanName,
+      email: cleanEmail,
       password,
       role: role || "user"
     });
@@ -78,16 +96,19 @@ const registerUser = async (req, res) => {
  */
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    if (!ensureDbReady(res)) return;
 
-    if (!email || !password) {
+    const { email, password } = req.body;
+    const cleanEmail = normalizeEmail(email);
+
+    if (!cleanEmail || !password) {
       return res.status(400).json({
         success: false,
         message: "Please provide both email and password"
       });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: cleanEmail });
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -140,6 +161,8 @@ const loginUser = async (req, res) => {
  */
 const googleLogin = async (req, res) => {
   try {
+    if (!ensureDbReady(res)) return;
+
     const { tokenId } = req.body;
 
     if (!tokenId) {
@@ -156,7 +179,8 @@ const googleLogin = async (req, res) => {
     });
 
     const { name, email, picture } = ticket.getPayload();
-    let user = await User.findOne({ email });
+    const cleanEmail = normalizeEmail(email);
+    let user = await User.findOne({ email: cleanEmail });
 
     if (user) {
       // Sync existing user data with Google profile
@@ -168,7 +192,7 @@ const googleLogin = async (req, res) => {
       // Create new Google-authenticated user
       user = await User.create({
         name,
-        email,
+        email: cleanEmail,
         profilePic: picture,
         role: "user",
         isGoogleUser: true 

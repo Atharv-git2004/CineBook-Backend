@@ -82,4 +82,9 @@ const showSchema = new mongoose.Schema({
 
 
 
+// Compound indexes for instant filtering across 6 months of daily shows
+showSchema.index({ movie: 1, date: 1, time: 1 });
+showSchema.index({ theater: 1, date: 1, time: 1 });
+showSchema.index({ date: 1, time: 1 });
+
 module.exports = mongoose.model('Show', showSchema);
