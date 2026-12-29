@@ -202,7 +202,7 @@ const getShowsByMovie = async (req, res) => {
 const getShowById = async (req, res) => {
   try {
     const show = await Show.findById(req.params.id)
-      .populate("movie", "title posterUrl language bannerUrl genre")
+      .populate("movie", "title posterUrl language bannerUrl genre trailerUrl")
       .populate("theater", "name location city")
       .lean();
 
